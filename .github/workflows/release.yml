@@ -106,61 +106,59 @@ jobs:
           ZIP_HASH=$(cat "${ZIP_FILE}.sha256" | cut -d' ' -f1)
           BUILD_DATE=$(date +%Y-%m-%d)
           
-          cat > release-notes.md <<EOF
-# PDF Section Exporter v${VERSION}
-
-## Downloads
-
-- **CRX File**: \`${CRX_FILE}\` - Install directly in Chrome
-- **ZIP File**: \`${ZIP_FILE}\` - Load as unpacked extension
-
-## Installation
-
-### Method 1: CRX File
-
-1. Download \`${CRX_FILE}\`
-2. Open Chrome: \`chrome://extensions/\`
-3. Enable "Developer mode"
-4. Drag and drop the CRX file onto the page
-5. Confirm installation
-
-### Method 2: ZIP File
-
-1. Download \`${ZIP_FILE}\`
-2. Extract the ZIP file
-3. Open Chrome: \`chrome://extensions/\`
-4. Enable "Developer mode"
-5. Click "Load unpacked"
-6. Select the extracted folder
-
-## Features
-
-- Export webpage sections to PDF using CSS selectors
-- Real-time logging and progress tracking
-- Element validation and content size calculation
-- Clean, non-invasive export process
-- Automatic style restoration after export
-
-## Verification
-
-**CRX SHA256**: \`${CRX_HASH}\`
-
-**ZIP SHA256**: \`${ZIP_HASH}\`
-
-## Documentation
-
-- [README.md](https://github.com/${REPO}/blob/main/README.md)
-- [Quick Start Guide](https://github.com/${REPO}/blob/main/QUICK_START.md)
-- [Installation Guide](https://github.com/${REPO}/blob/main/INSTALLATION.md)
-
-## Issues & Support
-
-Report issues at: https://github.com/${REPO}/issues
-
----
-
-**Built with GitHub Actions** | **Version**: ${VERSION} | **Date**: ${BUILD_DATE}
-EOF
+          echo "# PDF Section Exporter v${VERSION}" > release-notes.md
+          echo "" >> release-notes.md
+          echo "## Downloads" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "- **CRX File**: \`${CRX_FILE}\` - Install directly in Chrome" >> release-notes.md
+          echo "- **ZIP File**: \`${ZIP_FILE}\` - Load as unpacked extension" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "## Installation" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "### Method 1: CRX File" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "1. Download \`${CRX_FILE}\`" >> release-notes.md
+          echo "2. Open Chrome: \`chrome://extensions/\`" >> release-notes.md
+          echo "3. Enable \"Developer mode\"" >> release-notes.md
+          echo "4. Drag and drop the CRX file onto the page" >> release-notes.md
+          echo "5. Confirm installation" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "### Method 2: ZIP File" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "1. Download \`${ZIP_FILE}\`" >> release-notes.md
+          echo "2. Extract the ZIP file" >> release-notes.md
+          echo "3. Open Chrome: \`chrome://extensions/\`" >> release-notes.md
+          echo "4. Enable \"Developer mode\"" >> release-notes.md
+          echo "5. Click \"Load unpacked\"" >> release-notes.md
+          echo "6. Select the extracted folder" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "## Features" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "- Export webpage sections to PDF using CSS selectors" >> release-notes.md
+          echo "- Real-time logging and progress tracking" >> release-notes.md
+          echo "- Element validation and content size calculation" >> release-notes.md
+          echo "- Clean, non-invasive export process" >> release-notes.md
+          echo "- Automatic style restoration after export" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "## Verification" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "**CRX SHA256**: \`${CRX_HASH}\`" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "**ZIP SHA256**: \`${ZIP_HASH}\`" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "## Documentation" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "- [README.md](https://github.com/${REPO}/blob/main/README.md)" >> release-notes.md
+          echo "- [Quick Start Guide](https://github.com/${REPO}/blob/main/QUICK_START.md)" >> release-notes.md
+          echo "- [Installation Guide](https://github.com/${REPO}/blob/main/INSTALLATION.md)" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "## Issues & Support" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "Report issues at: https://github.com/${REPO}/issues" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "---" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "**Built with GitHub Actions** | **Version**: ${VERSION} | **Date**: ${BUILD_DATE}" >> release-notes.md
           
           cat release-notes.md
       
@@ -206,5 +204,5 @@ EOF
           echo "### Build Info" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- **Version**: ${{ steps.get_version.outputs.VERSION }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **CRX Size**: $(ls -lh "${CRX_FILE}" | awk '{print $5}')" >> $GITHUB_STEP_SUMMARY
-          echo "- **ZIP Size**: $(ls -lh "${ZIP_FILE}" | awk '{print $5}')" >> $GITHUB_STEP_SUMMARY
+          echo "- **CRX Size**: $(ls -lh \"${CRX_FILE}\" | awk '{print $5}')" >> $GITHUB_STEP_SUMMARY
+          echo "- **ZIP Size**: $(ls -lh \"${ZIP_FILE}\" | awk '{print $5}')" >> $GITHUB_STEP_SUMMARY
