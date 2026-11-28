@@ -1,0 +1,11 @@
+/* PDF Section Exporter - Internal Styles */
+
+/* Utility classes for debugging/development */
+.pdf-export-debug {
+    outline: 2px dashed #ff0000 !important;
+}
+
+/* Hidden elements marker (for browser dev tools) */
+.pdf-export-hidden {
+    display: none !important;
+}

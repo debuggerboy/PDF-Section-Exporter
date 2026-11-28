@@ -1,0 +1,21 @@
+{
+  "name": "pdf-section-exporter",
+  "version": "2.0.0",
+  "description": "Generates a PDF export of selected sections of a webpage.",
+  "main": "manifest.json",
+  "scripts": {
+    "build": "node build.cjs",
+    "clean": "rm -rf dist",
+    "rebuild": "npm run clean && npm run build",
+    "package": "node build.cjs"
+  },
+  "keywords": [
+    "chrome-extension",
+    "pdf",
+    "export",
+    "print",
+    "section"
+  ],
+  "author": "",
+  "license": "MIT"
+}

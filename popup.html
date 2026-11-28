@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Section Exporter</title>
+    <style>
+        #popup-root {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 16px;
+            min-width: 320px;
+            color: #333;
+            background: #fff;
+        }
+
+        #popup-root h1 {
+            font-size: 18px;
+            margin: 0 0 12px;
+            color: #1a1a1a;
+        }
+
+        #popup-root p {
+            font-size: 13px;
+            color: #555;
+            margin: 0 0 12px;
+            line-height: 1.5;
+        }
+
+        #popup-root label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        #popup-root input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+            margin-bottom: 8px;
+        }
+
+        #popup-root input[type="text"]:focus {
+            outline: none;
+            border-color: #0b57d0;
+        }
+
+        #popup-root small {
+            font-size: 11px;
+            color: #888;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        #popup-root button {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: #0b57d0;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        #popup-root button:hover {
+            background-color: #0a4cb5;
+        }
+
+        #popup-root .logs-container {
+            margin-top: 12px;
+        }
+
+        #popup-root .logs-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        #popup-root #logsOutput {
+            width: 100%;
+            height: 100px;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 10px;
+            resize: vertical;
+            box-sizing: border-box;
+            background: #f9f9f9;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        #popup-root .error {
+            color: #d93025;
+            font-size: 11px;
+            margin-top: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="popup-root">
+        <h1>PDF Section Exporter</h1>
+
+        <p>Enter a CSS selector to export. Everything outside the selection will be hidden when printing.</p>
+
+        <label for="selectorInput">CSS Selector:</label>
+        <input 
+            type="text" 
+            id="selectorInput" 
+            placeholder="e.g., article, main, #content"
+            autocomplete="off"
+        >
+        <small>Examples: <code>.article</code>, <code>article h1, p</code>, <code>#main-content *</code></small>
+
+        <button id="exportBtn">Export Section as PDF</button>
+
+        <p><strong>Tip:</strong> Use <code>*</code> to match all elements in a section, or combine multiple selectors.</p>
+
+        <div class="logs-container">
+            <div class="logs-label">Logs:</div>
+            <textarea id="logsOutput" readonly></textarea>
+        </div>
+
+        <div class="error" id="error"></div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

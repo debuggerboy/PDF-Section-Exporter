@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Page for PDF Section Exporter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .section {
+            border: 2px solid #333;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        h1, h2 { color: #0b57d0; }
+    </style>
+</head>
+<body>
+    <h1>Test Page - PDF Section Exporter</h1>
+    
+    <div class="section">
+        <h2>Section 1: The Article</h2>
+        <p>This is a test article. Try selecting this section using the selector: <code>.section:nth-of-type(1)</code></p>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+    </div>
+
+    <div class="section">
+        <h2>Section 2: The Sidebar</h2>
+        <p>This is sidebar content. Try selecting using: <code>.section:nth-of-type(2)</code></p>
+        <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    </div>
+
+    <div class="section">
+        <h2>Section 3: The Footer</h2>
+        <p>Footer content. Try selecting using: <code>.section:nth-of-type(3)</code></p>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+    </div>
+
+    <hr>
+    <p><strong>Test Instructions:</strong></p>
+    <ol>
+        <li>Open Chrome DevTools (F12)</li>
+        <li>Go to the Console tab</li>
+        <li>Click the PDF Section Exporter icon in your toolbar</li>
+        <li>Enter one of the selectors above and click "Export Section as PDF"</li>
+        <li>Check the console for messages starting with <code>[PDF Export]</code></li>
+    </ol>
+</body>
+</html>
