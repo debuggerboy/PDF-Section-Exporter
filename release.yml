@@ -1,0 +1,236 @@
+name: Build and Release Chrome Extension
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'  # Triggers on version tags like v1.0.0, v2.0.0, etc.
+  workflow_dispatch:  # Allows manual trigger from GitHub UI
+    inputs:
+      version:
+        description: 'Version number (e.g., 2.0.0)'
+        required: false
+        default: '2.0.0'
+
+jobs:
+  build-and-release:
+    name: Build CRX and Create Release
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: write  # Required for creating releases
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Get version from tag or input
+        id: get_version
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            VERSION=${GITHUB_REF#refs/tags/v}
+          else
+            VERSION="${{ github.event.inputs.version }}"
+          fi
+          echo "VERSION=${VERSION}" >> $GITHUB_OUTPUT
+          echo "Building version: ${VERSION}"
+      
+      - name: Update manifest version
+        run: |
+          VERSION="${{ steps.get_version.outputs.VERSION }}"
+          # Update version in manifest.json
+          jq --arg version "${VERSION}" '.version = $version' manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
+          echo "Updated manifest.json to version ${VERSION}"
+          cat manifest.json
+      
+      - name: Build extension
+        run: |
+          npm run build
+          echo "✅ Extension built successfully"
+          ls -lh dist/
+      
+      - name: Install Chrome CRX CLI
+        run: |
+          npm install -g crx3
+          echo "✅ CRX3 CLI installed"
+      
+      - name: Generate private key (if not exists)
+        id: generate_key
+        run: |
+          if [ ! -f "extension-key.pem" ]; then
+            # Generate a new private key
+            openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -out extension-key.pem
+            echo "Generated new private key"
+            echo "KEY_GENERATED=true" >> $GITHUB_OUTPUT
+          else
+            echo "Using existing private key"
+            echo "KEY_GENERATED=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Create CRX file
+        run: |
+          VERSION="${{ steps.get_version.outputs.VERSION }}"
+          CRX_FILE="pdf-section-exporter-v${VERSION}.crx"
+          
+          # Create CRX using crx3
+          crx3 dist/ -p extension-key.pem -o "${CRX_FILE}"
+          
+          echo "✅ CRX file created: ${CRX_FILE}"
+          ls -lh "${CRX_FILE}"
+          
+          # Save CRX filename for later steps
+          echo "CRX_FILE=${CRX_FILE}" >> $GITHUB_ENV
+      
+      - name: Create ZIP archive (alternative distribution)
+        run: |
+          VERSION="${{ steps.get_version.outputs.VERSION }}"
+          ZIP_FILE="pdf-section-exporter-v${VERSION}.zip"
+          
+          cd dist
+          zip -r "../${ZIP_FILE}" .
+          cd ..
+          
+          echo "✅ ZIP file created: ${ZIP_FILE}"
+          ls -lh "${ZIP_FILE}"
+          
+          # Save ZIP filename for later steps
+          echo "ZIP_FILE=${ZIP_FILE}" >> $GITHUB_ENV
+      
+      - name: Calculate checksums
+        run: |
+          sha256sum "${CRX_FILE}" > "${CRX_FILE}.sha256"
+          sha256sum "${ZIP_FILE}" > "${ZIP_FILE}.sha256"
+          
+          echo "📝 Checksums:"
+          cat "${CRX_FILE}.sha256"
+          cat "${ZIP_FILE}.sha256"
+      
+      - name: Generate release notes
+        id: release_notes
+        run: |
+          VERSION="${{ steps.get_version.outputs.VERSION }}"
+          REPO="${{ github.repository }}"
+          
+          cat > release-notes.md << 'EOF'
+# PDF Section Exporter v${VERSION}
+
+## 📦 Downloads
+
+- **CRX File**: `${CRX_FILE}` - Install directly in Chrome
+- **ZIP File**: `${ZIP_FILE}` - Load as unpacked extension
+
+## 🚀 Installation
+
+### Method 1: CRX File (Recommended for Testing)
+
+1. Download `${CRX_FILE}`
+2. Open Chrome: `chrome://extensions/`
+3. Enable "Developer mode"
+4. Drag and drop the CRX file onto the page
+5. Confirm installation
+
+### Method 2: ZIP File (Load Unpacked)
+
+1. Download `${ZIP_FILE}`
+2. Extract the ZIP file
+3. Open Chrome: `chrome://extensions/`
+4. Enable "Developer mode"
+5. Click "Load unpacked"
+6. Select the extracted folder
+
+## ✨ Features
+
+- Export webpage sections to PDF using CSS selectors
+- Real-time logging and progress tracking
+- Element validation and content size calculation
+- Clean, non-invasive export process
+- Automatic style restoration after export
+
+## 🔐 Verification
+
+**CRX SHA256**: `CRX_CHECKSUM`
+
+**ZIP SHA256**: `ZIP_CHECKSUM`
+
+## 📚 Documentation
+
+- [README.md](https://github.com/REPO_PLACEHOLDER/blob/main/README.md)
+- [Quick Start Guide](https://github.com/REPO_PLACEHOLDER/blob/main/QUICK_START.md)
+- [Installation Guide](https://github.com/REPO_PLACEHOLDER/blob/main/INSTALLATION.md)
+
+## 🐛 Issues & Support
+
+Report issues at: https://github.com/REPO_PLACEHOLDER/issues
+
+---
+
+**Built with GitHub Actions** | **Version**: ${VERSION} | **Date**: BUILD_DATE
+EOF
+          
+          # Replace placeholders
+          sed -i "s/\${VERSION}/${VERSION}/g" release-notes.md
+          sed -i "s/\${CRX_FILE}/${CRX_FILE}/g" release-notes.md
+          sed -i "s/\${ZIP_FILE}/${ZIP_FILE}/g" release-notes.md
+          sed -i "s/CRX_CHECKSUM/$(cat "${CRX_FILE}.sha256" | cut -d' ' -f1)/g" release-notes.md
+          sed -i "s/ZIP_CHECKSUM/$(cat "${ZIP_FILE}.sha256" | cut -d' ' -f1)/g" release-notes.md
+          sed -i "s/BUILD_DATE/$(date +%Y-%m-%d)/g" release-notes.md
+          sed -i "s|REPO_PLACEHOLDER|${REPO}|g" release-notes.md
+          
+          cat release-notes.md
+      
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.event_name == 'push' && github.ref || format('v{0}', steps.get_version.outputs.VERSION) }}
+          name: PDF Section Exporter v${{ steps.get_version.outputs.VERSION }}
+          body_path: release-notes.md
+          draft: false
+          prerelease: false
+          files: |
+            ${{ env.CRX_FILE }}
+            ${{ env.CRX_FILE }}.sha256
+            ${{ env.ZIP_FILE }}
+            ${{ env.ZIP_FILE }}.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Upload CRX as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-section-exporter-crx-v${{ steps.get_version.outputs.VERSION }}
+          path: ${{ env.CRX_FILE }}
+          retention-days: 90
+      
+      - name: Upload ZIP as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-section-exporter-zip-v${{ steps.get_version.outputs.VERSION }}
+          path: ${{ env.ZIP_FILE }}
+          retention-days: 90
+      
+      - name: Summary
+        run: |
+          echo "## 🎉 Release Created Successfully!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📦 Artifacts" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **CRX File**: \`${CRX_FILE}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **ZIP File**: \`${ZIP_FILE}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📊 Build Info" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Version**: ${{ steps.get_version.outputs.VERSION }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag**: ${{ github.event_name == 'push' && github.ref || format('v{0}', steps.get_version.outputs.VERSION) }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **CRX Size**: $(ls -lh "${CRX_FILE}" | awk '{print $5}')" >> $GITHUB_STEP_SUMMARY
+          echo "- **ZIP Size**: $(ls -lh "${ZIP_FILE}" | awk '{print $5}')" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 🔗 Links" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- [View Release](https://github.com/${{ github.repository }}/releases/tag/${{ github.event_name == 'push' && github.ref_name || format('v{0}', steps.get_version.outputs.VERSION) }})" >> $GITHUB_STEP_SUMMARY
+          echo "- [Download CRX](https://github.com/${{ github.repository }}/releases/download/${{ github.event_name == 'push' && github.ref_name || format('v{0}', steps.get_version.outputs.VERSION) }}/${CRX_FILE})" >> $GITHUB_STEP_SUMMARY
+          echo "- [Download ZIP](https://github.com/${{ github.repository }}/releases/download/${{ github.event_name == 'push' && github.ref_name || format('v{0}', steps.get_version.outputs.VERSION) }}/${ZIP_FILE})" >> $GITHUB_STEP_SUMMARY
